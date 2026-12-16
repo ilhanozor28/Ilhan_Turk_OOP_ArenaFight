@@ -10,22 +10,22 @@ public class Enemy : MonoBehaviour
     [SerializeField] private int maxHealth = 50;
 
     private int health;
-    private float timer;
+    private float attackTimer;
 
     void Start()
     {
         health = maxHealth;
-        timer = 0;
+        attackTimer = 0;
     }
 
     void Update()
     {
-        if (player == null || !player.IsAlive)
+        if (!player.IsAlive)
         {
             return;
         }
 
-        timer -= Time.deltaTime;
+        attackTimer -= Time.deltaTime;
 
         float distance = Vector3.Distance(transform.position, player.transform.position);
 
@@ -33,10 +33,10 @@ public class Enemy : MonoBehaviour
         {
             transform.position = Vector3.MoveTowards(transform.position, player.transform.position, speed * Time.deltaTime);
         }
-        else if (timer <= 0)
+        else if (attackTimer <= 0)
         {
             player.Health -= damage;
-            timer = attackDelay;
+            attackTimer = attackDelay;
         }
     }
 
