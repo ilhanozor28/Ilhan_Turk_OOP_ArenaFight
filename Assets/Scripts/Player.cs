@@ -6,11 +6,12 @@ public class Player : MonoBehaviour
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private float attackRange = 2f;
     [SerializeField] private float arenaSize = 9f;
-    [SerializeField] private string weaponName = "Sword";
-    [SerializeField] private int weaponDamage = 25;
+    [SerializeField] private Enemy[] enemies;
+    [SerializeField] private GameObject attackEffect;
 
     private int health;
     private Weapon weapon;
+    private float effectTimer;
 
     public int Health
     {
@@ -40,11 +41,22 @@ public class Player : MonoBehaviour
     void Start()
     {
         Health = maxHealth;
-        weapon = new Weapon(weaponName, weaponDamage);
+        weapon = new Weapon("Sword", 25);
+        effectTimer = 0;
+        attackEffect.SetActive(false);
     }
 
     void Update()
     {
+        if (effectTimer > 0)
+        {
+            effectTimer -= Time.deltaTime;
+        }
+        else
+        {
+            attackEffect.SetActive(false);
+        }
+
         if (!IsAlive)
         {
             return;
@@ -69,27 +81,31 @@ public class Player : MonoBehaviour
 
     void Attack()
     {
-        Collider[] hits = Physics.OverlapSphere(transform.position, attackRange);
+        attackEffect.SetActive(true);
+        effectTimer = 0.15f;
 
-        foreach (Collider hit in hits)
+        for (int i = 0; i < enemies.Length; i++)
         {
-            Enemy enemy = hit.GetComponent<Enemy>();
-            if (enemy != null)
+            if (enemies[i] != null)
             {
-                enemy.TakeDamage(weapon.Damage);
+                float distance = Vector3.Distance(transform.position, enemies[i].transform.position);
+
+                if (distance <= attackRange)
+                {
+                    enemies[i].TakeDamage(weapon.Damage);
+                }
             }
         }
     }
 
     void OnGUI()
     {
-        GUI.Label(new Rect(10, 10, 300, 25), "Health: " + Health + " / " + maxHealth);
-        GUI.Label(new Rect(10, 35, 300, 25), "Weapon: " + weapon.Name + " (" + weapon.Damage + " damage)");
-        GUI.Label(new Rect(10, 60, 300, 25), "Move: WASD / Arrows   Attack: Space");
+        GUI.Label(new Rect(10, 10, 300, 25), "Health: " + Health);
+        GUI.Label(new Rect(10, 35, 300, 25), "Weapon: " + weapon.Name + " - Damage: " + weapon.Damage);
 
         if (!IsAlive)
         {
-            GUI.Label(new Rect(10, 90, 300, 25), "GAME OVER");
+            GUI.Label(new Rect(10, 60, 300, 25), "GAME OVER");
         }
     }
 }
