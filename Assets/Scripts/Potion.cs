@@ -1,17 +1,8 @@
-using UnityEngine;
-
-public class Potion : MonoBehaviour
+public class Potion : Pickup
 {
-    [SerializeField] private int healAmount = 25;
-
-    void OnTriggerEnter(Collider other)
+    protected override void Apply(Player player)
     {
-        Player player = other.GetComponent<Player>();
-
-        if (player != null)
-        {
-            player.Health += healAmount;
-            Destroy(gameObject);
-        }
+        base.Apply(player);
+        player.Health += amount;
     }
 }
